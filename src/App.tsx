@@ -1,11 +1,19 @@
 // 引入 diff 视图组件与模式枚举。
 import { DiffModeEnum, DiffView } from '@git-diff-view/react'
 // 引入 antd 布局与交互组件。
-import { Card, Input, Segmented, Space, Switch, Typography } from 'antd'
+import { Card, Segmented, Space, Switch, Typography } from 'antd'
 // 引入 React hooks 与 FC 类型。
 import { FC, useMemo, useState } from 'react'
 // 引入 diff 构建与统计工具。
 import { buildDiffFile, getDiffStats } from './buildDiffFile'
+// 引入 review 专用样式，extend 条使用 diff CSS 变量。
+import './diffReview.css'
+// 引入单行 review widget（仅编辑态）。
+import { ReviewWidgetLine } from './ReviewWidgetLine'
+// 引入已保存 review 的原生 extend 渲染。
+import { SavedReviewExtendLine } from './SavedReviewExtendLine'
+// 引入 extendData 类型与追加函数。
+import { appendReviewExtendData, type ReviewExtendData } from './reviewExtend'
 // 引入演示样例源码。
 import { newCounterSource, oldCounterSource } from './sampleSource'
 // 引入组件默认样式，呈现 GitHub 风格 diff。
@@ -21,8 +29,11 @@ const App: FC = () => {
   const [highlight, setHighlight] = useState(true)
   // 是否显示行内 widget（类似 PR review 展开区）。
   const [widgetEnabled, setWidgetEnabled] = useState(true)
-  // widget 里展示的示例 review 文案。
-  const [reviewNote, setReviewNote] = useState('建议把按钮抽成独立组件，便于复用。')
+  // 已保存 review，走库原生 extendData 机制渲染。
+  const [extendData, setExtendData] = useState<ReviewExtendData>({
+    oldFile: {},
+    newFile: {},
+  })
 
   // 视图模式、主题变化时重新构建 diff 实例。
   const diffFile = useMemo(
@@ -38,13 +49,22 @@ const App: FC = () => {
   // 从 diff 实例读取增删行统计。
   const stats = useMemo(() => getDiffStats(diffFile), [diffFile])
 
+  // Save 后写入 extendData，由 renderExtendLine 以原生条状展示。
+  const saveReview = (
+    side: Parameters<typeof appendReviewExtendData>[1],
+    lineNumber: number,
+    text: string,
+  ) => {
+    setExtendData((prev) => appendReviewExtendData(prev, side, lineNumber, text))
+  }
+
   // 渲染整个 demo 页面。
   return (
     <div style={{ padding: 24, maxWidth: 1200, margin: '0 auto' }}>
       <Card title="@git-diff-view/react 演示">
         <Space direction="vertical" size="middle" style={{ width: '100%' }}>
           <Typography.Paragraph type="secondary">
-            对比 Counter.tsx 的两个版本，体验 GitHub PR review 风格的 diff 展示。
+            对比 Counter.tsx 的两个版本。Save 后 review 会以库原生 extend 条挂在对应代码行下方。
           </Typography.Paragraph>
 
           <Space wrap>
@@ -81,21 +101,15 @@ const App: FC = () => {
             diffViewHighlight={highlight}
             diffViewWrap={false}
             diffViewAddWidget={widgetEnabled}
+            extendData={extendData}
             onAddWidgetClick={() => undefined}
-            renderWidgetLine={({ onClose }) => (
-              <div style={{ padding: 12 }}>
-                <Space direction="vertical" style={{ width: '100%' }}>
-                  <Typography.Text strong>添加 Review 备注</Typography.Text>
-                  <Input.TextArea
-                    rows={3}
-                    value={reviewNote}
-                    onChange={(event) => setReviewNote(event.target.value)}
-                  />
-                  <Typography.Text type="secondary">{reviewNote}</Typography.Text>
-                  <Typography.Link onClick={onClose}>收起</Typography.Link>
-                </Space>
-              </div>
+            renderWidgetLine={({ side, lineNumber, onClose }) => (
+              <ReviewWidgetLine
+                onSave={(text) => saveReview(side, lineNumber, text)}
+                onClose={onClose}
+              />
             )}
+            renderExtendLine={({ data }) => <SavedReviewExtendLine data={data} />}
           />
         </Space>
       </Card>

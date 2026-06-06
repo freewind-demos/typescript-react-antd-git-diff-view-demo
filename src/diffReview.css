@@ -1,0 +1,31 @@
+/* 单行 review 的 extend 条样式，贴近 diff 自带 hunk/extend 视觉。 */
+.diff-review-extend-bar {
+  border-top: 1px solid var(--diff-border--);
+  border-bottom: 1px solid var(--diff-border--);
+  padding: 8px 12px;
+  background: var(--diff-hunk-content--);
+}
+
+/* 单条已保存 review，左侧色条类似 GitHub inline comment。 */
+.diff-review-extend-item {
+  padding: 8px 10px;
+  border-left: 3px solid var(--diff-hunk-lineNumber-hover--);
+  background: var(--diff-plain-content--);
+  color: var(--diff-hunk-content-color--);
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+/* 多条 review 之间留间距。 */
+.diff-review-extend-item + .diff-review-extend-item {
+  margin-top: 8px;
+}
+
+/* widget 编辑区也尽量贴近 diff 原生 widget 条，减少 antd 卡片感。 */
+.diff-review-widget-bar {
+  border-top: 1px solid var(--diff-border--);
+  border-bottom: 1px solid var(--diff-border--);
+  padding: 12px;
+  background: var(--diff-plain-content--);
+}
