@@ -21,12 +21,6 @@ pnpm dev
 
 浏览器会自动打开 demo 页面。
 
-### 测试
-
-```bash
-pnpm test
-```
-
 ## 注意事项
 
 - 本 demo 走 `@git-diff-view/file` 的 `generateDiffFile`，直接对比两份文本，不依赖本地 git 命令。
