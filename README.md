@@ -2,7 +2,7 @@
 
 ## 简介
 
-演示 `@git-diff-view/react` 如何以 GitHub PR review 风格展示代码 diff。页面用 antd 提供 Split/Unified 切换、暗色主题、语法高亮和行内 Review Widget。
+演示 `@git-diff-view/react` 如何以 GitHub PR review 风格展示代码 diff。页面包含两种模式：`双文本生成 diff` 与 `只传 hunk`。并用 antd 提供 Split/Unified 切换、暗色主题、语法高亮和行内 Review Widget。
 
 ## 快速开始
 
@@ -23,7 +23,7 @@ pnpm dev
 
 ## 注意事项
 
-- 本 demo 走 `@git-diff-view/file` 的 `generateDiffFile`，直接对比两份文本，不依赖本地 git 命令。
+- 本 demo 同时覆盖两种输入：`@git-diff-view/file` 的双文本模式、`DiffView data.hunks` 的 patch-only 模式。
 - 若与 antd 样式冲突，可改用 `@git-diff-view/react/styles/diff-view-pure.css`。
 - 大文件 diff 建议把 `init/build` 放到 Web Worker，本 demo 只展示小文件场景。
 
@@ -34,17 +34,18 @@ pnpm dev
 `@git-diff-view/react` 提供 `DiffView` 组件，UI 接近 GitHub diff。输入可以是：
 
 1. 原始 git diff hunks（配合 `@git-diff-view/core`）
-2. 两份文件内容（配合 `@git-diff-view/file`，本 demo 采用）
+2. 两份文件内容（配合 `@git-diff-view/file`）
 
 ### demo 原理
 
 1. `sampleSource.ts` 定义旧版/新版 `Counter.tsx` 源码
-2. `buildDiffFile.ts` 调用 `generateDiffFile` → `initTheme` → `init` → `buildSplitDiffLines` / `buildUnifiedDiffLines`
-3. `App.tsx` 把生成的 `diffFile` 交给 `DiffView`，并用 antd 控件切换视图模式与主题
+2. `samplePatch.ts` 定义仅含 hunks 的 patch 数据
+3. `buildDiffFile.ts` 调用 `generateDiffFile` → `initTheme` → `init` → `buildSplitDiffLines` / `buildUnifiedDiffLines`
+4. `App.tsx` 切换两种 demo；`HunkOnlyDemo.tsx` 直接把 `data.hunks` 交给 `DiffView`
 
 ### 关键代码解读
 
-`buildDiffFile` 是 demo 核心：把两份字符串变成可渲染的 diff 数据结构。
+`buildDiffFile` 展示双文本模式；`HunkOnlyDemo` 展示 patch-only 模式。
 
 `DiffView` 主要 props：
 

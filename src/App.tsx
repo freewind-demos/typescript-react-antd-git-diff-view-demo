@@ -16,11 +16,13 @@ import { SavedReviewExtendLine } from './SavedReviewExtendLine'
 import { appendReviewExtendData, type ReviewExtendData } from './reviewExtend'
 // 引入演示样例源码。
 import { newCounterSource, oldCounterSource } from './sampleSource'
+import HunkOnlyDemo from './HunkOnlyDemo'
 // 引入组件默认样式，呈现 GitHub 风格 diff。
 import '@git-diff-view/react/styles/diff-view.css'
 
 // 主界面：展示 GitHub 风格 diff，并提供常见 review 控件。
 const App: FC = () => {
+  const [demoMode, setDemoMode] = useState<'file' | 'hunk'>('file')
   // 当前视图模式：分栏或 unified。
   const [viewMode, setViewMode] = useState<DiffModeEnum>(DiffModeEnum.Split)
   // 是否使用暗色主题。
@@ -61,58 +63,73 @@ const App: FC = () => {
   // 渲染整个 demo 页面。
   return (
     <div style={{ padding: 24, maxWidth: 1200, margin: '0 auto' }}>
-      <Card title="@git-diff-view/react 演示">
-        <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-          <Typography.Paragraph type="secondary">
-            对比 Counter.tsx 的两个版本。Save 后 review 会以库原生 extend 条挂在对应代码行下方。
-          </Typography.Paragraph>
+      <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+        <Segmented
+          value={demoMode}
+          options={[
+            { label: '双文本生成 diff', value: 'file' },
+            { label: '只传 hunk', value: 'hunk' },
+          ]}
+          onChange={(value) => setDemoMode(value as 'file' | 'hunk')}
+        />
 
-          <Space wrap>
-            <Segmented
-              value={viewMode}
-              options={[
-                { label: 'Split 分栏', value: DiffModeEnum.Split },
-                { label: 'Unified 单列', value: DiffModeEnum.Unified },
-              ]}
-              onChange={(value) => setViewMode(value as DiffModeEnum)}
-            />
-            <Space>
-              <span>暗色主题</span>
-              <Switch checked={darkTheme} onChange={setDarkTheme} />
-            </Space>
-            <Space>
-              <span>语法高亮</span>
-              <Switch checked={highlight} onChange={setHighlight} />
-            </Space>
-            <Space>
-              <span>Review Widget</span>
-              <Switch checked={widgetEnabled} onChange={setWidgetEnabled} />
-            </Space>
-          </Space>
+        {demoMode === 'file' ? (
+          <Card title="@git-diff-view/react 演示">
+            <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+              <Typography.Paragraph type="secondary">
+                对比 Counter.tsx 的两个版本。Save 后 review 会以库原生 extend 条挂在对应代码行下方。
+              </Typography.Paragraph>
 
-          <Typography.Text>
-            +{stats.additions} / -{stats.deletions}，共 {stats.totalLines} 行参与 diff
-          </Typography.Text>
+              <Space wrap>
+                <Segmented
+                  value={viewMode}
+                  options={[
+                    { label: 'Split 分栏', value: DiffModeEnum.Split },
+                    { label: 'Unified 单列', value: DiffModeEnum.Unified },
+                  ]}
+                  onChange={(value) => setViewMode(value as DiffModeEnum)}
+                />
+                <Space>
+                  <span>暗色主题</span>
+                  <Switch checked={darkTheme} onChange={setDarkTheme} />
+                </Space>
+                <Space>
+                  <span>语法高亮</span>
+                  <Switch checked={highlight} onChange={setHighlight} />
+                </Space>
+                <Space>
+                  <span>Review Widget</span>
+                  <Switch checked={widgetEnabled} onChange={setWidgetEnabled} />
+                </Space>
+              </Space>
 
-          <DiffView
-            diffFile={diffFile}
-            diffViewMode={viewMode}
-            diffViewTheme={darkTheme ? 'dark' : 'light'}
-            diffViewHighlight={highlight}
-            diffViewWrap={false}
-            diffViewAddWidget={widgetEnabled}
-            extendData={extendData}
-            onAddWidgetClick={() => undefined}
-            renderWidgetLine={({ side, lineNumber, onClose }) => (
-              <ReviewWidgetLine
-                onSave={(text) => saveReview(side, lineNumber, text)}
-                onClose={onClose}
+              <Typography.Text>
+                +{stats.additions} / -{stats.deletions}，共 {stats.totalLines} 行参与 diff
+              </Typography.Text>
+
+              <DiffView
+                diffFile={diffFile}
+                diffViewMode={viewMode}
+                diffViewTheme={darkTheme ? 'dark' : 'light'}
+                diffViewHighlight={highlight}
+                diffViewWrap={false}
+                diffViewAddWidget={widgetEnabled}
+                extendData={extendData}
+                onAddWidgetClick={() => undefined}
+                renderWidgetLine={({ side, lineNumber, onClose }) => (
+                  <ReviewWidgetLine
+                    onSave={(text) => saveReview(side, lineNumber, text)}
+                    onClose={onClose}
+                  />
+                )}
+                renderExtendLine={({ data }) => <SavedReviewExtendLine data={data} />}
               />
-            )}
-            renderExtendLine={({ data }) => <SavedReviewExtendLine data={data} />}
-          />
-        </Space>
-      </Card>
+            </Space>
+          </Card>
+        ) : (
+          <HunkOnlyDemo />
+        )}
+      </Space>
     </div>
   )
 }
